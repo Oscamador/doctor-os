@@ -1,5 +1,5 @@
 "use client";
-
+import { motion } from "framer-motion";
 export default function Oscare() {
   return (
     <section className="bg-slate-950 py-24">
