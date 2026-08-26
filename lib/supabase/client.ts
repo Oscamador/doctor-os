@@ -18,6 +18,29 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+/**
+ * Nombres REALES de las tablas en el Supabase de OSCARE.
+ *
+ * El proyecto Supabase de producción puede usar nombres distintos a los
+ * predeterminados (por ejemplo `patient_profile` en lugar de `patients`).
+ * Para adaptarse SIN cambiar código, cada nombre de tabla se puede sobreescribir
+ * mediante variables de entorno. Si no se definen, se usan los valores por
+ * defecto que crea la migración `0001_agenda_clinica.sql`.
+ *
+ * Ejemplo en `.env.local`:
+ *   NEXT_PUBLIC_SUPABASE_PATIENTS_TABLE=patient_profile
+ */
+export const SUPABASE_TABLES = {
+  patients:
+    process.env.NEXT_PUBLIC_SUPABASE_PATIENTS_TABLE?.trim() || "patients",
+  appointments:
+    process.env.NEXT_PUBLIC_SUPABASE_APPOINTMENTS_TABLE?.trim() ||
+    "appointments",
+  consultations:
+    process.env.NEXT_PUBLIC_SUPABASE_CONSULTATIONS_TABLE?.trim() ||
+    "consultations",
+} as const;
+
 let browserClient: SupabaseClient | null = null;
 
 export function getSupabaseClient(): SupabaseClient | null {

@@ -47,4 +47,15 @@ export const appointmentService = {
   ): Promise<Appointment> {
     return appointmentRepository.updatePreconsultStatus(id, status);
   },
+
+  /**
+   * Vincula una cita con un formulario de preconsulta (patient-pre-consult).
+   * Punto de integración: guarda el token y/o el id del formulario generado.
+   */
+  updatePreconsultReference(
+    id: string,
+    ref: { preconsult_token?: string | null; preconsult_form_id?: string | null }
+  ): Promise<Appointment> {
+    return appointmentRepository.updatePreconsultReference(id, ref);
+  },
 };

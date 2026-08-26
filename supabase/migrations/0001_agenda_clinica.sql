@@ -58,6 +58,10 @@ create table if not exists public.appointments (
     check (preconsult_status in (
       'no_aplica','pendiente','enviada','en_progreso','completada'
     )),
+  -- Referencias de integración con la Preconsulta (patient-pre-consult).
+  -- Nullable: solo se rellenan cuando se genera/vincula un formulario de preconsulta.
+  preconsult_token text,
+  preconsult_form_id text,
   notes text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -70,6 +74,9 @@ alter table public.appointments add column if not exists appointment_type text n
 alter table public.appointments add column if not exists modality text not null default 'presencial';
 alter table public.appointments add column if not exists status text not null default 'solicitada';
 alter table public.appointments add column if not exists preconsult_status text not null default 'no_aplica';
+-- Columnas de integración con la Preconsulta (idempotentes, nullable, no destructivas).
+alter table public.appointments add column if not exists preconsult_token text;
+alter table public.appointments add column if not exists preconsult_form_id text;
 alter table public.appointments add column if not exists notes text;
 alter table public.appointments add column if not exists created_at timestamptz not null default now();
 alter table public.appointments add column if not exists updated_at timestamptz not null default now();

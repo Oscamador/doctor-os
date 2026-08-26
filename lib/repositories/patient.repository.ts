@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "@/lib/supabase/client";
+import { getSupabaseClient, SUPABASE_TABLES } from "@/lib/supabase/client";
 import type { Patient, CreatePatientInput } from "@/lib/types/patient";
 import { mockPatients } from "@/lib/mock/agenda-store";
 
@@ -7,9 +7,13 @@ import { mockPatients } from "@/lib/mock/agenda-store";
  *
  * Capa de acceso a datos. Los services son los únicos que deben consumirlo.
  * Si Supabase no está configurado, opera sobre un almacén de respaldo en memoria.
+ *
+ * El nombre real de la tabla se resuelve desde SUPABASE_TABLES, de modo que si
+ * el Supabase de producción usa `patient_profile` (u otro nombre), basta con
+ * configurar la variable de entorno correspondiente — sin cambiar este código.
  */
 
-const TABLE = "patients";
+const TABLE = SUPABASE_TABLES.patients;
 
 function genId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {

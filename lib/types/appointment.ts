@@ -50,6 +50,15 @@ export interface Appointment {
   modality: AppointmentModality;
   status: AppointmentStatus;
   preconsult_status: PreconsultStatus;
+  /**
+   * Referencia (token) al formulario de preconsulta que el paciente completó
+   * en la app patient-pre-consult. Nullable: se rellena cuando existe una
+   * preconsulta asociada. OSCARE NO modifica la app de preconsulta; solo guarda
+   * esta referencia para vincularla.
+   */
+  preconsult_token: string | null;
+  /** Id del formulario/registro de preconsulta, si la integración lo provee. */
+  preconsult_form_id: string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -68,6 +77,8 @@ export interface CreateAppointmentInput {
   modality: AppointmentModality;
   status?: AppointmentStatus;
   preconsult_status?: PreconsultStatus;
+  preconsult_token?: string | null;
+  preconsult_form_id?: string | null;
   notes?: string | null;
 }
 
