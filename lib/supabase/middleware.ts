@@ -50,10 +50,13 @@ export async function updateSession(
     },
   });
 
-  // IMPORTANTE: usar getUser() (valida el token contra Supabase), no getSession().
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // IMPORTANTE: usar getClaims() (recomendado para protección de rutas — valida
+  // JWT localmente sin llamada de red). getUser() haría una llamada al servidor
+  // Auth, lo cual es innecesario aquí; getSession() no revalida el token.
+  const { data } = await supabase.auth.getClaims();
+
+  // Si data.claims.sub existe, hay una sesión válida con un usuario autenticado.
+  const isAuthenticated = Boolean(data?.claims?.sub);
 
   const { pathname } = request.nextUrl;
 
@@ -65,14 +68,14 @@ export async function updateSession(
   );
 
   // Ruta protegida sin sesión => enviar a /login.
-  if (isProtected && !user) {
+  if (isProtected && !isAuthenticated) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 
   // Ya autenticado y en /login => enviar al panel.
-  if (isAuthRoute && user) {
+  if (isAuthRoute && isAuthenticated) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     return NextResponse.redirect(url);
