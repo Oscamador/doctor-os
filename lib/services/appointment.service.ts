@@ -20,7 +20,7 @@ export const appointmentService = {
   },
 
   /** Cita por id con datos del paciente. */
-  getById(id: string): Promise<AppointmentWithPatient | null> {
+  getById(id: number): Promise<AppointmentWithPatient | null> {
     return appointmentRepository.getAppointmentById(id);
   },
 
@@ -36,13 +36,13 @@ export const appointmentService = {
   },
 
   /** Cambia el estado de una cita. */
-  updateStatus(id: string, status: AppointmentStatus): Promise<Appointment> {
+  updateStatus(id: number, status: AppointmentStatus): Promise<Appointment> {
     return appointmentRepository.updateAppointmentStatus(id, status);
   },
 
   /** Cambia el estado de la preconsulta de una cita (integración futura). */
   updatePreconsultStatus(
-    id: string,
+    id: number,
     status: PreconsultStatus
   ): Promise<Appointment> {
     return appointmentRepository.updatePreconsultStatus(id, status);
@@ -53,7 +53,7 @@ export const appointmentService = {
    * Punto de integración: guarda el token y/o el id del formulario generado.
    */
   updatePreconsultReference(
-    id: string,
+    id: number,
     ref: { preconsult_token?: string | null; preconsult_form_id?: string | null }
   ): Promise<Appointment> {
     return appointmentRepository.updatePreconsultReference(id, ref);

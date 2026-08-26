@@ -1,4 +1,4 @@
-import type { Patient } from "@/lib/types/patient";
+import type { Patient, PatientProfile } from "@/lib/types/patient";
 import type { Appointment } from "@/lib/types/appointment";
 
 /**
@@ -9,8 +9,9 @@ import type { Appointment } from "@/lib/types/appointment";
  * cree citas y actualice estados de forma funcional para demostración.
  *
  * Con Supabase configurado, este almacén NO se utiliza: los repositories van
- * directo a la base de datos.
+ * directo a la base de datos real.
  *
+ * Refleja el esquema REAL: `patients` (id bigint → number) y `patient_profile`.
  * Los datos viven a nivel de módulo, por lo que persisten durante la sesión
  * del navegador pero se reinician al recargar la app.
  */
@@ -26,35 +27,74 @@ const now = new Date().toISOString();
 
 export const mockPatients: Patient[] = [
   {
-    id: "11111111-1111-1111-1111-111111111111",
-    full_name: "María González Herrera",
-    email: "maria.gonzalez@example.com",
-    phone: "+503 7000 1111",
+    id: 1,
+    medical_record_number: "MRN-0001",
+    first_name: "María",
+    last_name: "González Herrera",
     birth_date: "1985-04-12",
     sex: "femenino",
+    active: true,
+    created_at: now,
+    updated_at: now,
+  },
+  {
+    id: 2,
+    medical_record_number: "MRN-0002",
+    first_name: "Carlos",
+    last_name: "Rodríguez Peña",
+    birth_date: "1979-09-30",
+    sex: "masculino",
+    active: true,
+    created_at: now,
+    updated_at: now,
+  },
+  {
+    id: 3,
+    medical_record_number: "MRN-0003",
+    first_name: "Ana Lucía",
+    last_name: "Martínez",
+    birth_date: "1992-01-18",
+    sex: "femenino",
+    active: true,
+    created_at: now,
+    updated_at: now,
+  },
+];
+
+export const mockPatientProfiles: PatientProfile[] = [
+  {
+    id: 1,
+    patient_id: 1,
+    profile_photo: null,
+    profession: "Docente",
+    marital_status: null,
+    nationality: null,
+    phone: "+503 7000 1111",
+    email: "maria.gonzalez@example.com",
+    address: null,
+    city: null,
+    country: null,
+    emergency_contact: null,
+    emergency_phone: null,
     notes: "Paciente con hipotiroidismo en control.",
     created_at: now,
     updated_at: now,
   },
   {
-    id: "22222222-2222-2222-2222-222222222222",
-    full_name: "Carlos Rodríguez Peña",
-    email: "carlos.rodriguez@example.com",
+    id: 2,
+    patient_id: 2,
+    profile_photo: null,
+    profession: null,
+    marital_status: null,
+    nationality: null,
     phone: "+503 7000 2222",
-    birth_date: "1979-09-30",
-    sex: "masculino",
+    email: "carlos.rodriguez@example.com",
+    address: null,
+    city: null,
+    country: null,
+    emergency_contact: null,
+    emergency_phone: null,
     notes: "Diabetes tipo 2, primera valoración.",
-    created_at: now,
-    updated_at: now,
-  },
-  {
-    id: "33333333-3333-3333-3333-333333333333",
-    full_name: "Ana Lucía Martínez",
-    email: "ana.martinez@example.com",
-    phone: "+503 7000 3333",
-    birth_date: "1992-01-18",
-    sex: "femenino",
-    notes: null,
     created_at: now,
     updated_at: now,
   },
@@ -62,8 +102,8 @@ export const mockPatients: Patient[] = [
 
 export const mockAppointments: Appointment[] = [
   {
-    id: "aaaaaaa1-0000-0000-0000-000000000001",
-    patient_id: "11111111-1111-1111-1111-111111111111",
+    id: 1,
+    patient_id: 1,
     scheduled_at: iso(0, 9, 0),
     appointment_type: "seguimiento",
     modality: "presencial",
@@ -76,8 +116,8 @@ export const mockAppointments: Appointment[] = [
     updated_at: now,
   },
   {
-    id: "aaaaaaa1-0000-0000-0000-000000000002",
-    patient_id: "22222222-2222-2222-2222-222222222222",
+    id: 2,
+    patient_id: 2,
     scheduled_at: iso(0, 10, 30),
     appointment_type: "primera_consulta",
     modality: "presencial",
@@ -90,8 +130,8 @@ export const mockAppointments: Appointment[] = [
     updated_at: now,
   },
   {
-    id: "aaaaaaa1-0000-0000-0000-000000000003",
-    patient_id: "33333333-3333-3333-3333-333333333333",
+    id: 3,
+    patient_id: 3,
     scheduled_at: iso(0, 15, 0),
     appointment_type: "seguimiento",
     modality: "virtual",
@@ -104,3 +144,10 @@ export const mockAppointments: Appointment[] = [
     updated_at: now,
   },
 ];
+
+/** Secuencia para IDs numéricos en modo demo. */
+let seq = 1000;
+export function nextMockId(): number {
+  seq += 1;
+  return seq;
+}

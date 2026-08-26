@@ -7,7 +7,7 @@ import type {
   PreconsultStatus,
 } from "@/lib/types/appointment";
 import type { Patient } from "@/lib/types/patient";
-import { mockAppointments, mockPatients } from "@/lib/mock/agenda-store";
+import { mockAppointments, mockPatients, nextMockId } from "@/lib/mock/agenda-store";
 
 /**
  * Repository de citas / Agenda (OSCARE).
@@ -27,13 +27,6 @@ const TABLE = SUPABASE_TABLES.appointments;
  * pacientes; el alias `patient` mantiene estable la forma AppointmentWithPatient.
  */
 const SELECT_WITH_PATIENT = `*, patient:${SUPABASE_TABLES.patients}(*)`;
-
-function genId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
-  }
-  return `local-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
 
 /** Rango [inicio, fin) del día local para una fecha YYYY-MM-DD. */
 function dayRange(dateYmd: string): { start: string; end: string } {
@@ -71,7 +64,7 @@ export const appointmentRepository = {
   },
 
   /** Obtiene una cita por id, incluyendo los datos del paciente. */
-  async getAppointmentById(id: string): Promise<AppointmentWithPatient | null> {
+  async getAppointmentById(id: number): Promise<AppointmentWithPatient | null> {
     const supabase = getSupabaseClient();
     if (!supabase) {
       const appt = mockAppointments.find((a) => a.id === id);
@@ -93,7 +86,7 @@ export const appointmentRepository = {
     if (!supabase) {
       const nowIso = new Date().toISOString();
       const appt: Appointment = {
-        id: genId(),
+        id: nextMockId(),
         patient_id: input.patient_id,
         scheduled_at: input.scheduled_at,
         appointment_type: input.appointment_type,
@@ -131,7 +124,7 @@ export const appointmentRepository = {
 
   /** Actualiza el estado de una cita. */
   async updateAppointmentStatus(
-    id: string,
+    id: number,
     status: AppointmentStatus
   ): Promise<Appointment> {
     const supabase = getSupabaseClient();
@@ -155,7 +148,7 @@ export const appointmentRepository = {
 
   /** Actualiza el estado de la preconsulta de una cita (integración futura). */
   async updatePreconsultStatus(
-    id: string,
+    id: number,
     preconsultStatus: PreconsultStatus
   ): Promise<Appointment> {
     const supabase = getSupabaseClient();
@@ -184,7 +177,7 @@ export const appointmentRepository = {
    * ni convierte datos del paciente en información médica.
    */
   async updatePreconsultReference(
-    id: string,
+    id: number,
     ref: {
       preconsult_token?: string | null;
       preconsult_form_id?: string | null;

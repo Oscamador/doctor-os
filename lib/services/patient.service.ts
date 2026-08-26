@@ -1,11 +1,16 @@
 import { patientRepository } from "@/lib/repositories/patient.repository";
-import type { Patient, CreatePatientInput } from "@/lib/types/patient";
+import type {
+  Patient,
+  PatientProfile,
+  CreatePatientInput,
+} from "@/lib/types/patient";
 
 /**
  * Service de pacientes (OSCARE).
  *
  * Capa de lógica de negocio. La UI SOLO debe consumir services, nunca el
- * repository ni Supabase directamente.
+ * repository ni Supabase directamente. Trabaja sobre el esquema real
+ * (patients.id bigint → number; contacto en patient_profile).
  */
 export const patientService = {
   listPatients(): Promise<Patient[]> {
@@ -16,15 +21,25 @@ export const patientService = {
     return patientRepository.searchPatients(query);
   },
 
-  getById(id: string): Promise<Patient | null> {
+  getById(id: number): Promise<Patient | null> {
     return patientRepository.getPatientById(id);
   },
 
+  /** Perfil secundario (contacto, etc.) desde patient_profile. */
+  getProfile(patientId: number): Promise<PatientProfile | null> {
+    return patientRepository.getPatientProfile(patientId);
+  },
+
   createPatient(input: CreatePatientInput): Promise<Patient> {
-    const fullName = input.full_name?.trim();
-    if (!fullName) {
-      throw new Error("El nombre del paciente es obligatorio.");
+    const firstName = input.first_name?.trim();
+    const lastName = input.last_name?.trim();
+    if (!firstName || !lastName) {
+      throw new Error("El nombre y el apellido del paciente son obligatorios.");
     }
-    return patientRepository.createPatient({ ...input, full_name: fullName });
+    return patientRepository.createPatient({
+      ...input,
+      first_name: firstName,
+      last_name: lastName,
+    });
   },
 };

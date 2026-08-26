@@ -54,7 +54,7 @@ export interface PatientProvidedInformation {
  */
 export interface PhysicianAssessment {
   corroborated_history: string | null;
-  anthropometry_id: string | null;
+  anthropometry_id: number | null;
   physical_exam: string | null;
   diagnoses: string | null;
   medical_evaluation: string | null;
@@ -73,20 +73,40 @@ export type ConsultationStatus =
 
 /**
  * Modelo de la consulta médica.
- * Nótese la separación explícita entre `patient_provided` (paciente) y
- * `physician_assessment` (médico).
+ *
+ * Refleja la tabla REAL `consultations` de Supabase (id bigint, patient_id
+ * bigint → patients.id). La fase completa de consulta médica NO se implementa
+ * todavía; estos campos corresponden a la estructura existente en la base.
+ *
+ * Los campos `patient_provided` y `physician_assessment` son ESTRUCTURA
+ * PREPARATORIA (en memoria / integración futura). La tabla real `consultations`
+ * aún NO contiene columnas JSONB para ellos; se mantienen aquí como contrato de
+ * la separación conceptual "información del paciente" vs "información del médico"
+ * y NO deben usarse en queries reales hasta que exista la migración
+ * correspondiente en la fase de Consulta.
  */
 export interface Consultation {
-  id: string;
-  appointment_id: string;
-  patient_id: string;
-  status: ConsultationStatus;
-  /** Información del paciente (preconsulta) — solo lectura para el médico. */
-  patient_provided: PatientProvidedInformation | null;
-  /** Información del médico. */
-  physician_assessment: PhysicianAssessment | null;
-  created_at: string;
-  updated_at: string;
+  id: number; // bigint
+  patient_id: number; // bigint → patients.id
+  /** Cita asociada. Nullable hasta que exista la relación en la fase de Consulta. */
+  appointment_id: number | null;
+  doctor_id: number | null;
+  consultation_date: string; // timestamptz
+  consultation_type: string; // 'Control' por defecto en la BD real
+  chief_complaint: string | null;
+  assessment: string | null;
+  plan: string | null;
+  next_visit: string | null; // date
+  status: string; // 'Draft' por defecto en la BD real
+  /**
+   * ESTRUCTURA PREPARATORIA (no persistida aún): información del paciente
+   * proveniente de la preconsulta, separada de la evaluación del médico.
+   */
+  patient_provided?: PatientProvidedInformation | null;
+  /** ESTRUCTURA PREPARATORIA (no persistida aún): información del médico. */
+  physician_assessment?: PhysicianAssessment | null;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface ConsultationWithPatient extends Consultation {

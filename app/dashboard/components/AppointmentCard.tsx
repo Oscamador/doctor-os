@@ -13,6 +13,7 @@ import {
   APPOINTMENT_MODALITY_LABELS,
   type AppointmentWithPatient,
 } from "@/lib/types/appointment";
+import { patientFullName } from "@/lib/types/patient";
 import { User, Video, MapPin, ExternalLink } from "lucide-react";
 
 /**
@@ -49,7 +50,7 @@ export function AppointmentCard({
           <div className="flex items-center gap-2">
             <User className="size-4 shrink-0 text-slate-400" />
             <span className="truncate font-semibold text-slate-900">
-              {patient?.full_name ?? "Paciente sin asignar"}
+              {patientFullName(patient)}
             </span>
           </div>
 

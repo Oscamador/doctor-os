@@ -41,10 +41,10 @@ export type PreconsultStatus =
   | "en_progreso"
   | "completada";
 
-/** Cita tal como se almacena en la base de datos. */
+/** Cita tal como se almacena en la base de datos (tabla `appointments`, id bigint). */
 export interface Appointment {
-  id: string;
-  patient_id: string;
+  id: number; // bigint
+  patient_id: number; // bigint → patients.id
   scheduled_at: string; // timestamptz ISO — fecha y hora de la cita
   appointment_type: AppointmentType;
   modality: AppointmentModality;
@@ -71,7 +71,7 @@ export interface AppointmentWithPatient extends Appointment {
 
 /** Datos para crear una cita nueva. */
 export interface CreateAppointmentInput {
-  patient_id: string;
+  patient_id: number;
   scheduled_at: string;
   appointment_type: AppointmentType;
   modality: AppointmentModality;

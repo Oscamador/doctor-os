@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { patientService } from "@/lib/services/patient.service";
 import { appointmentService } from "@/lib/services/appointment.service";
 import { combineDateTimeToIso } from "@/lib/date-utils";
-import type { Patient } from "@/lib/types/patient";
+import { patientFullName, type Patient } from "@/lib/types/patient";
 import {
   APPOINTMENT_STATUS_LABELS,
   APPOINTMENT_STATUS_FLOW,
@@ -49,12 +49,13 @@ export function NewAppointmentModal({
   // Selección de paciente existente
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Patient[]>([]);
-  const [patientId, setPatientId] = useState("");
+  const [patientId, setPatientId] = useState<number | null>(null);
 
-  // Nuevo paciente
-  const [newName, setNewName] = useState("");
-  const [newEmail, setNewEmail] = useState("");
-  const [newPhone, setNewPhone] = useState("");
+  // Nuevo paciente (tabla real `patients`: first_name, last_name, sex, birth_date)
+  const [newFirstName, setNewFirstName] = useState("");
+  const [newLastName, setNewLastName] = useState("");
+  const [newSex, setNewSex] = useState("femenino");
+  const [newBirthDate, setNewBirthDate] = useState("");
 
   // Datos de la cita. El componente se remonta al abrir (key en el padre),
   // por lo que estos valores iniciales actúan como reseteo del formulario.
@@ -93,13 +94,14 @@ export function NewAppointmentModal({
       let finalPatientId = patientId;
 
       if (mode === "new") {
-        if (!newName.trim()) {
-          throw new Error("Ingrese el nombre del nuevo paciente.");
+        if (!newFirstName.trim() || !newLastName.trim()) {
+          throw new Error("Ingrese nombre y apellido del nuevo paciente.");
         }
         const created = await patientService.createPatient({
-          full_name: newName,
-          email: newEmail || null,
-          phone: newPhone || null,
+          first_name: newFirstName,
+          last_name: newLastName,
+          sex: newSex,
+          birth_date: newBirthDate || null,
         });
         finalPatientId = created.id;
       }
@@ -163,7 +165,7 @@ export function NewAppointmentModal({
                 Buscar paciente
               </label>
               <Input
-                placeholder="Nombre, correo o teléfono…"
+                placeholder="Nombre, apellido o número de expediente…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -183,13 +185,11 @@ export function NewAppointmentModal({
                       }`}
                     >
                       <span className="font-medium text-slate-800">
-                        {p.full_name}
+                        {patientFullName(p)}
                       </span>
-                      {(p.email || p.phone) && (
-                        <span className="text-xs text-slate-500">
-                          {[p.email, p.phone].filter(Boolean).join(" · ")}
-                        </span>
-                      )}
+                      <span className="text-xs text-slate-500">
+                        Exp. {p.medical_record_number}
+                      </span>
                     </button>
                   ))
                 )}
@@ -197,27 +197,58 @@ export function NewAppointmentModal({
             </div>
           ) : (
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-medium text-slate-600">
-                Nombre completo *
-              </label>
-              <Input
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                placeholder="Nombre del paciente"
-              />
               <div className="grid grid-cols-2 gap-2">
-                <Input
-                  value={newEmail}
-                  onChange={(e) => setNewEmail(e.target.value)}
-                  placeholder="Correo (opcional)"
-                  type="email"
-                />
-                <Input
-                  value={newPhone}
-                  onChange={(e) => setNewPhone(e.target.value)}
-                  placeholder="Teléfono (opcional)"
-                />
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-medium text-slate-600">
+                    Nombre *
+                  </label>
+                  <Input
+                    value={newFirstName}
+                    onChange={(e) => setNewFirstName(e.target.value)}
+                    placeholder="Nombre"
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-medium text-slate-600">
+                    Apellido *
+                  </label>
+                  <Input
+                    value={newLastName}
+                    onChange={(e) => setNewLastName(e.target.value)}
+                    placeholder="Apellido"
+                  />
+                </div>
               </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-medium text-slate-600">
+                    Sexo
+                  </label>
+                  <select
+                    className={selectClass}
+                    value={newSex}
+                    onChange={(e) => setNewSex(e.target.value)}
+                  >
+                    <option value="femenino">Femenino</option>
+                    <option value="masculino">Masculino</option>
+                    <option value="otro">Otro</option>
+                  </select>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-medium text-slate-600">
+                    Fecha de nacimiento
+                  </label>
+                  <Input
+                    type="date"
+                    value={newBirthDate}
+                    onChange={(e) => setNewBirthDate(e.target.value)}
+                  />
+                </div>
+              </div>
+              <p className="text-xs text-slate-400">
+                Los datos de contacto (correo, teléfono) se gestionan en el
+                perfil del paciente.
+              </p>
             </div>
           )}
 

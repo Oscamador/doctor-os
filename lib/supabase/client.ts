@@ -33,6 +33,9 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const SUPABASE_TABLES = {
   patients:
     process.env.NEXT_PUBLIC_SUPABASE_PATIENTS_TABLE?.trim() || "patients",
+  patientProfile:
+    process.env.NEXT_PUBLIC_SUPABASE_PATIENT_PROFILE_TABLE?.trim() ||
+    "patient_profile",
   appointments:
     process.env.NEXT_PUBLIC_SUPABASE_APPOINTMENTS_TABLE?.trim() ||
     "appointments",

@@ -26,6 +26,7 @@ import {
   type AppointmentWithPatient,
   type AppointmentStatus,
 } from "@/lib/types/appointment";
+import { patientFullName } from "@/lib/types/patient";
 import { User, ExternalLink, Loader2, ArrowRight, XCircle } from "lucide-react";
 
 /**
@@ -80,7 +81,7 @@ export function AppointmentDetail({
             <span className="text-slate-400">·</span>
             <span className="flex items-center gap-1.5">
               <User className="size-4 text-slate-400" />
-              {patient?.full_name ?? "Paciente sin asignar"}
+              {patientFullName(patient)}
             </span>
           </DialogTitle>
           <DialogDescription>Detalle de la cita clínica.</DialogDescription>
