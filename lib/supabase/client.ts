@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
 
 /**
  * Cliente de Supabase para el navegador (OSCARE).
@@ -64,4 +65,29 @@ export function getSupabaseClient(): SupabaseClient | null {
 /** Indica si hay una conexión real a Supabase configurada. */
 export function isSupabaseConfigured(): boolean {
   return Boolean(supabaseUrl && supabaseAnonKey);
+}
+
+/**
+ * Cliente de Supabase para AUTENTICACIÓN en el navegador (Supabase Auth + SSR).
+ *
+ * A diferencia de `getSupabaseClient()` (que usa @supabase/supabase-js y sirve a
+ * los repositories de la Agenda), este cliente usa `createBrowserClient` de
+ * `@supabase/ssr`. Comparte las cookies de sesión con el cliente de servidor y
+ * el middleware, lo que permite un flujo de login/logout coherente en el App
+ * Router de Next.js.
+ *
+ * Ambos clientes COEXISTEN: la Agenda sigue usando `getSupabaseClient()` sin
+ * cambios; la autenticación usa `getAuthClient()`.
+ *
+ * Requiere que las variables de entorno estén configuradas. Lanza un error claro
+ * si se invoca sin credenciales (la autenticación no tiene "modo demo").
+ */
+export function getAuthClient(): SupabaseClient {
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error(
+      "Supabase no está configurado. Define NEXT_PUBLIC_SUPABASE_URL y " +
+        "NEXT_PUBLIC_SUPABASE_ANON_KEY para habilitar el inicio de sesión."
+    );
+  }
+  return createBrowserClient(supabaseUrl, supabaseAnonKey);
 }
